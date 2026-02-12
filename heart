@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Surprise ❤️</title>
+<style>
+body{
+    margin:0;
+    padding:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ff4e8a,#ff9a9e);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+#popup{
+    position:absolute;
+    width:90%;
+    max-width:400px;
+    padding:30px;
+    background:rgba(255,255,255,0.95);
+    border-radius:15px;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+    text-align:center;
+}
+
+#popup h2{
+    margin-bottom:20px;
+    font-size:22px;
+    color:#ff4e8a;
+}
+
+button{
+    padding:12px 25px;
+    margin:10px;
+    border:none;
+    border-radius:25px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+#yesBtn{
+    background:#ff4e8a;
+    color:white;
+    font-weight:bold;
+}
+
+#noBtn{
+    background:#fff;
+    color:#ff4e8a;
+    font-weight:bold;
+    height:45px;
+}
+
+#inputSection{
+    display:none;
+    margin-top:20px;
+    text-align:left;
+}
+
+#inputSection p{
+    font-weight:bold;
+    color:#ff4e8a;
+    margin-bottom:10px;
+}
+
+#inputSection label{
+    display:block;
+    margin:5px 0;
+    cursor:pointer;
+}
+
+#inputSection input[type="text"]{
+    width:80%;
+    padding:10px;
+    font-size:16px;
+    border-radius:20px;
+    border:1px solid #ff4e8a;
+    outline:none;
+    display:none;
+}
+
+#inputSection button{
+    margin-top:15px;
+    background:#ff4e8a;
+    color:white;
+    font-weight:bold;
+}
+
+#thankYou{
+    display:none;
+    font-size:20px;
+    color:white;
+    text-align:center;
+    position:absolute;
+}
+</style>
+</head>
+<body>
+
+<div id="popup">
+    <h2 id="popupText">Hey ❤️</h2>
+    <button id="yesBtn">Yes 😍</button>
+    <button id="noBtn">No 😅</button>
+    
+    <div id="inputSection">
+        <p id="question">Why do you choose me, ❤️?</p>
+        <form id="choiceForm">
+            <label><input type="radio" name="reason" value="Because you make me smile 😍"> Because you make me smile 😍</label>
+            <label><input type="radio" name="reason" value="Because you’re funny 😏"> Because you’re funny 😏</label>
+            <label><input type="radio" name="reason" value="Because I like your style ✨"> Because I like your style ✨</label>
+            <label><input type="radio" name="reason" value="Other ❤️"> Other ❤️</label>
+            <input type="text" id="otherText" placeholder="Type here...">
+            <button type="button" id="sendBtn">Send ❤️</button>
+        </form>
+    </div>
+</div>
+
+<div id="thankYou">Thank you! ❤️</div>
+
+<script>
+// ----- Dynamic Names -----
+const params = new URLSearchParams(window.location.search);
+let herName = params.get("her");
+let myName = params.get("me");
+
+if(!herName || herName.trim() === ""){
+    herName = prompt("Hey ❤️ What is your name?");
+    if(!herName) herName = "Someone Special";
+}
+
+if(!myName || myName.trim() === ""){
+    myName = prompt("And who is asking? 😉");
+    if(!myName) myName = "Secret Admirer";
+}
+
+document.getElementById("popupText").innerText = `Hey ${herName}, will you be my Valentine? ❤️`;
+
+// ----- NO Button Logic -----
+const noBtn = document.getElementById("noBtn");
+const popup = document.getElementById("popup");
+const noMessages = [
+    "No 😅",
+    "Are you sure? 👀",
+    "Think again 😏",
+    "This button is tired 🥲",
+    "Last chance 😌",
+    "Okay okay… press YES ❤️"
+];
+let noClickCount = 0;
+
+noBtn.addEventListener("click", () => {
+    noBtn.innerText = noMessages[noClickCount % noMessages.length];
+    noClickCount++;
+
+    const popupRect = popup.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = popupRect.width - btnRect.width - 20;
+    const maxY = popupRect.height - btnRect.height - 20;
+
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    noBtn.style.position = "absolute";
+    noBtn.style.left = randomX + "px";
+    noBtn.style.top = randomY + "px";
+});
+
+// ----- YES Button Logic -----
+const yesBtn = document.getElementById("yesBtn");
+const inputSection = document.getElementById("inputSection");
+const choiceForm = document.getElementById("choiceForm");
+const otherText = document.getElementById("otherText");
+const sendBtn = document.getElementById("sendBtn");
+const thankYou = document.getElementById("thankYou");
+
+yesBtn.addEventListener("click", () => {
+    yesBtn.style.display = "none";
+    noBtn.style.display = "none";
+    document.getElementById("popupText").innerText = `Choose why you like ${myName} ❤️`;
+    
+    inputSection.style.display = "block";
+});
+
+// Show text input if "Other" selected
+choiceForm.addEventListener("change", (e) => {
+    if(e.target.value === "Other ❤️"){
+        otherText.style.display = "block";
+    } else {
+        otherText.style.display = "none";
+    }
+});
+
+// ----- Send button logic with WhatsApp -----
+sendBtn.addEventListener("click", () => {
+    let selected = document.querySelector('input[name="reason"]:checked');
+    if(!selected) return alert("Please select a reason 😅");
+
+    let answer = selected.value;
+    if(answer === "Other ❤️"){
+        answer = otherText.value.trim();
+        if(answer === "") return alert("Please write your reason 😅");
+    }
+
+    // ----- WhatsApp dynamic link -----
+    const yourNumber = "919597350373"; // replace with your WhatsApp number in international format
+    const wpLink = `https://wa.me/${yourNumber}?text=${encodeURIComponent(`Hey ${myName}! ${herName} says: "${answer}"`)}`;
+    window.open(wpLink, "_blank");
+
+    // Show thank you
+    inputSection.style.display = "none";
+    document.getElementById("popupText").style.display = "none";
+    thankYou.style.display = "block";
+
+    // Heart animation
+    const heart = document.createElement("div");
+    heart.innerText = "❤️";
+    heart.style.fontSize = "50px";
+    heart.style.position = "absolute";
+    heart.style.top = "50%";
+    heart.style.left = "50%";
+    heart.style.transform = "translate(-50%,-50%)";
+    document.body.appendChild(heart);
+});
+</script>
+
+</body>
+</html>
